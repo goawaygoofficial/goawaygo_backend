@@ -42,4 +42,9 @@ class HealthEndpointTests extends PostgresIntegrationTest {
 		}
 	}
 
+	@Test
+	void theErrorPageCannotBeCalledDirectly() throws Exception {
+		this.mvc.perform(get("/error")).andExpect(status().isUnauthorized());
+	}
+
 }
