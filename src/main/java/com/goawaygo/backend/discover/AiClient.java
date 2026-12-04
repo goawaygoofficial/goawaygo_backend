@@ -47,7 +47,7 @@ public class AiClient {
 		Instant deadline = Instant.now().plus(this.properties.aiDeadline());
 		for (DiscoverProperties.AiModel model : models) {
 			if (Instant.now().isAfter(deadline)) {
-				log.warn("AI deadline of {} reached; no model answered", this.properties.aiDeadline());
+				log.error("AI deadline of {} reached; no model answered", this.properties.aiDeadline());
 				return null;
 			}
 			try {
@@ -62,6 +62,7 @@ public class AiClient {
 				log.warn("{} failed ({}); trying the next model", model.model(), ex.toString());
 			}
 		}
+		log.error("No AI model answered ({} tried)", models.size());
 		return null;
 	}
 

@@ -240,6 +240,21 @@ class AuthFlowTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void aWebCookieThatNoLongerWorksIsDeleted() throws Exception {
+		MvcResult signin = this.mvc.perform(signin(registeredUser(), PASSWORD, false)).andReturn();
+		String cookieValue = cookieValue(signin.getResponse().getHeader(HttpHeaders.SET_COOKIE));
+		this.mvc.perform(post("/api/auth/refresh").cookie(new Cookie("goawaygo_refresh", cookieValue)))
+			.andExpect(status().isOk());
+
+		MvcResult reused = this.mvc.perform(post("/api/auth/refresh").cookie(new Cookie("goawaygo_refresh", cookieValue)))
+			.andExpect(status().isUnauthorized())
+			.andExpect(jsonPath("$.error").value("invalid_refresh_token"))
+			.andReturn();
+		assertThat(reused.getResponse().getHeader(HttpHeaders.SET_COOKIE)).startsWith("goawaygo_refresh=;")
+			.contains("Max-Age=0");
+	}
+
+	@Test
 	void logoutRevokesTheRefreshTokenAndClearsTheCookie() throws Exception {
 		String refreshToken = JsonPath.read(signinBody(registeredUser()), "$.refreshToken");
 

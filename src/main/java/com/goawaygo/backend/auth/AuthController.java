@@ -32,6 +32,9 @@ import com.goawaygo.backend.auth.dto.ResetPasswordRequest;
 import com.goawaygo.backend.auth.dto.SigninRequest;
 import com.goawaygo.backend.auth.dto.SignupRequest;
 import com.goawaygo.backend.auth.dto.VerifyEmailRequest;
+import com.goawaygo.backend.common.error.ApiError;
+import com.goawaygo.backend.common.error.ApiException;
+import com.goawaygo.backend.common.i18n.Lang;
 import com.goawaygo.backend.ratelimit.RateLimitProperties;
 import com.goawaygo.backend.ratelimit.RateLimiter;
 import com.goawaygo.backend.user.UserResponse;
@@ -133,11 +136,23 @@ public class AuthController {
 	}
 
 	@PostMapping("/refresh")
-	public ResponseEntity<AuthResponse> refresh(@RequestBody(required = false) RefreshRequest body,
+	public ResponseEntity<?> refresh(@RequestBody(required = false) RefreshRequest body,
 			@CookieValue(name = "${goawaygo.auth.refresh-cookie.name}", required = false) String cookieToken,
 			@RequestHeader(value = CLIENT_TYPE_HEADER, required = false) String clientType,
 			@RequestHeader(value = HttpHeaders.USER_AGENT, required = false) String userAgent) {
-		return respond(this.authService.refresh(tokenFrom(body, cookieToken), userAgent), isMobile(clientType));
+		try {
+			return respond(this.authService.refresh(tokenFrom(body, cookieToken), userAgent), isMobile(clientType));
+		}
+		catch (ApiException ex) {
+			if (cookieToken == null) {
+				throw ex;
+			}
+			// A browser's cookie that no longer works (revoked, expired, reused): delete it, or the browser sends
+			// it on every visit and each one fails (and logs "reuse detected") again.
+			return ResponseEntity.status(ex.getStatus())
+				.header(HttpHeaders.SET_COOKIE, refreshCookie("", Duration.ZERO))
+				.body(new ApiError(ex.getStatus().value(), ex.getCode(), ex.message(Lang.current())));
+		}
 	}
 
 	@PostMapping("/logout")
