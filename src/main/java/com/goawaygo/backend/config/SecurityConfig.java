@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -45,7 +47,9 @@ public class SecurityConfig {
 						"/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/verify-email",
 						"/api/auth/confirm-email", "/api/auth/purge-deleted-accounts")
 				.permitAll()
-				.requestMatchers("/error")
+				// Spring's error page, only when the server forwards an error to it. Called directly (bots probe
+				// /error), it is an unknown path like any other: 401, not a 500 with status 999.
+				.dispatcherTypeMatchers(DispatcherType.ERROR)
 				.permitAll()
 				.requestMatchers(HttpMethod.GET, "/actuator/health")
 				.permitAll()

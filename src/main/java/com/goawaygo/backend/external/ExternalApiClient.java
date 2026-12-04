@@ -109,7 +109,9 @@ public class ExternalApiClient {
 			.build());
 		this.circuitBreaker.getEventPublisher().onStateTransition((event) -> {
 			switch (event.getStateTransition().getToState()) {
-				case OPEN -> log.error("{} keeps failing: calls paused for {}", name, OPEN_FOR);
+				// A provider that is down for a minute (Gemini "high demand" 503s) is not our bug, and callers
+				// fall back (AiClient tries the next model). What users would notice is logged as an error there.
+				case OPEN -> log.warn("{} keeps failing: calls paused for {}", name, OPEN_FOR);
 				case CLOSED -> log.info("{} is answering again", name);
 				default -> {
 				}
