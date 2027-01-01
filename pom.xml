@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.1.3</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.goawaygo</groupId>
@@ -31,6 +31,8 @@
 		<bucket4j.version>8.22.0</bucket4j.version>
 		<resilience4j.version>2.4.0</resilience4j.version>
 		<sentry.version>8.63.0</sentry.version>
+		<!-- Tomcat 11.0.29 fixes GHSA-hjgg-fgrg-v37h; drop this once Spring Boot ships it. -->
+		<tomcat.version>11.0.29</tomcat.version>
 	</properties>
 	<dependencies>
 		<dependency>
